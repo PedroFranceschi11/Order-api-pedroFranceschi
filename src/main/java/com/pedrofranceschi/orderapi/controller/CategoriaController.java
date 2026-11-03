@@ -35,25 +35,18 @@ public class CategoriaController {
     }
 
     @PostMapping
-    public ResponseEntity<CategoriaResponseDTO> insert(
-            @Valid @RequestBody CategoriaRequestDTO dto) {
-
+    public ResponseEntity<CategoriaResponseDTO> insert(@Valid @RequestBody CategoriaRequestDTO dto) {
         CategoriaResponseDTO response = categoriaService.insert(dto);
-
         URI uri = ServletUriComponentsBuilder
                 .fromCurrentRequest()
                 .path("/{id}")
                 .buildAndExpand(response.getId())
                 .toUri();
-
         return ResponseEntity.created(uri).body(response);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<CategoriaResponseDTO> update(
-            @PathVariable Long id,
-            @Valid @RequestBody CategoriaRequestDTO dto) {
-
+    public ResponseEntity<CategoriaResponseDTO> update(@PathVariable Long id, @Valid @RequestBody CategoriaRequestDTO dto) {
         return ResponseEntity.ok(categoriaService.update(id, dto));
     }
 

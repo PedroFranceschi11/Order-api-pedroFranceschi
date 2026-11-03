@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Objects;
 import java.util.Set;
 import java.util.HashSet;
@@ -38,6 +39,13 @@ public class Produto{
     @ManyToOne
     @JoinColumn(name = "marca_id")
     private Marca marca;
+
+    @ManyToOne
+    @JoinColumn(name = "fornecedor_id", nullable = false)
+    private Fornecedor fornecedor;
+
+    @Column(name = "prazo_entrega", nullable = false)
+    private LocalDate prazoEntrega;
 
     @ManyToMany
     @JoinTable(

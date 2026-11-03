@@ -2,14 +2,17 @@ package com.pedrofranceschi.orderapi.services;
 
 import com.pedrofranceschi.orderapi.dto.*;
 import com.pedrofranceschi.orderapi.entities.Categoria;
+import com.pedrofranceschi.orderapi.entities.Fornecedor;
 import com.pedrofranceschi.orderapi.entities.Marca;
 import com.pedrofranceschi.orderapi.entities.Produto;
+import com.pedrofranceschi.orderapi.exceptions.BusinessException;
 import com.pedrofranceschi.orderapi.exceptions.ResourceNotFoundException;
 import com.pedrofranceschi.orderapi.repositories.ProdutoRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -21,6 +24,7 @@ public class ProdutoService {
     private final ProdutoRepository produtoRepository;
     private final MarcaService marcaService;
     private final CategoriaService categoriaService;
+    private final FornecedorService fornecedorService;
 
     public List<Produto> findAll() {
         return produtoRepository.findAll();
@@ -54,7 +58,9 @@ public class ProdutoService {
     @Transactional
     public ProdutoResponseDTO vincularEntidade(ProdutoRequestDTO dto) {
         var marca = marcaService.findById(dto.getMarcaID());
-        var produto = toEntity(dto, marca);
+        var fornecedor = fornecedorService.findById(dto.getFornecedorId());
+        validarPrazoDeEntrega(dto.getPrazoEntrega());
+        var produto = toEntity(dto, marca, fornecedor);
         produto = save(produto);
         return toResponseDTO(produto);
     }
@@ -83,14 +89,23 @@ public class ProdutoService {
                 .collect(Collectors.toSet());
     }
 
-    private Produto toEntity(ProdutoRequestDTO dto, Marca marca) {
+    private Produto toEntity(ProdutoRequestDTO dto, Marca marca, Fornecedor fornecedor) {
         return Produto.builder()
                 .nome(dto.getNome())
                 .descricao(dto.getDescricao())
                 .preco(dto.getPreco())
                 .categorias(buscarCategorias(dto.getCategoriasIds()))
                 .marca(marca)
+                .fornecedor(fornecedor)
+                .prazoEntrega(dto.getPrazoEntrega())
                 .build();
+    }
+
+    private void validarPrazoDeEntrega(LocalDate dataPrevistaEntrega) {
+        LocalDate dataMinimaEntrega = LocalDate.now().plusDays(3);
+        if (dataPrevistaEntrega.isBefore(dataMinimaEntrega)) {
+            throw new BusinessException("A data prevista de entrega deve ser de no mínimo 3 dias a partir de hoje!");
+        }
     }
 
     private ProdutoResponseDTO toResponseDTO(Produto produto) {
@@ -114,6 +129,9 @@ public class ProdutoService {
         produto.setDescricao(dto.getDescricao());
         produto.setPreco(dto.getPreco());
         produto.setMarca(marcaService.findById(dto.getMarcaID()));
+        produto.setFornecedor(fornecedorService.findById(dto.getFornecedorId()));
+        produto.setPrazoEntrega(dto.getPrazoEntrega());
         produto.setCategorias(buscarCategorias(dto.getCategoriasIds()));
+        validarPrazoDeEntrega(dto.getPrazoEntrega());
     }
 }

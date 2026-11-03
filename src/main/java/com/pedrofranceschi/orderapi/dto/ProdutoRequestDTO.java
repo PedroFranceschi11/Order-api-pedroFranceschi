@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 @Getter
@@ -26,6 +27,13 @@ public class ProdutoRequestDTO {
     @NotNull(message = "O preço do produto e obrigatorio")
     @Positive(message = "O preço deve ser maior que zero")
     private BigDecimal preco;
+
+    @NotNull(message = "O fornecedor é obrigatório")
+    private Long fornecedorId;
+
+    @NotNull(message = "O prazo de entrega é obrigatório")
+    @Future(message = "A data de entrega deve ser futura")
+    private LocalDate prazoEntrega;
 
     @NotNull(message = "A marca é obrigatória")
     private Long marcaID;
