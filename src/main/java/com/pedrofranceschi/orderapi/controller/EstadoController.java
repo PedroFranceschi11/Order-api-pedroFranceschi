@@ -1,7 +1,5 @@
 package com.pedrofranceschi.orderapi.controller;
 
-import com.pedrofranceschi.orderapi.dto.EstadoResponseDTO;
-import com.pedrofranceschi.orderapi.entities.Cidade;
 import com.pedrofranceschi.orderapi.entities.Estado;
 
 import com.pedrofranceschi.orderapi.services.EstadoService;

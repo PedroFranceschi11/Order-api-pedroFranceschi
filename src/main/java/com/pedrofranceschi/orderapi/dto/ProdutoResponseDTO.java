@@ -1,12 +1,10 @@
 package com.pedrofranceschi.orderapi.dto;
 
 
-import com.pedrofranceschi.orderapi.entities.Produto;
-import com.pedrofranceschi.orderapi.entities.enums.Categoria;
-
 import lombok.*;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Getter
 @Setter
@@ -25,15 +23,7 @@ public class ProdutoResponseDTO {
 
     private MarcaResponseDTO marca;
 
-    private Categoria categoria;
+    private List<CategoriaResponseDTO> categorias;
 
-    public ProdutoResponseDTO(Produto produto) {
-       this.id = produto.getId();
-       this.nome = produto.getNome();
-       this.descricao = produto.getDescricao();
-       this.preco = produto.getPreco();
-       this.marca = new MarcaResponseDTO(produto.getMarca());
-       this.categoria = produto.getCategoria();
-    }
 
 }

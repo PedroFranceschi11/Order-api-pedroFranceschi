@@ -1,7 +1,6 @@
 package com.pedrofranceschi.orderapi.repositories;
 
 
-import com.pedrofranceschi.orderapi.entities.Produto;
 import com.pedrofranceschi.orderapi.entities.ProdutoFornecedor;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -14,5 +13,9 @@ public interface ProdutoFornecedorRepository extends JpaRepository<ProdutoFornec
     List<ProdutoFornecedor> findByProdutoId(Long produtoId);
 
     List<ProdutoFornecedor> findByProdutoNomeContainingIgnoreCase(String nome);
+
+    boolean existsByProdutoIdAndFornecedorId(Long produtoId, Long fornecedorId);
+
+    boolean existsByProdutoIdAndFornecedorIdAndIdNot(Long produto_id, Long fornecedor_id, Long id);
 
 }

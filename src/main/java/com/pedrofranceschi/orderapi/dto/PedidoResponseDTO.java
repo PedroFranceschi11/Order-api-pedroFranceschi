@@ -24,13 +24,4 @@ public class PedidoResponseDTO {
 
     private List<ItemPedidoResponseDTO> itens;
 
-    public PedidoResponseDTO(Pedido pedido) {
-        this.id = pedido.getId();
-        this.data = pedido.getData();
-        this.status = pedido.getStatus();
-        this.cliente = new ClienteResponseDTO(pedido.getCliente());
-        this.itens = pedido.getItens().stream()
-                .map(ItemPedidoResponseDTO::new)
-                .toList();
-    }
 }

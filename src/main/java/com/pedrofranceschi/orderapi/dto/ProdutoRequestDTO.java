@@ -1,17 +1,13 @@
 package com.pedrofranceschi.orderapi.dto;
 
-import com.pedrofranceschi.orderapi.entities.Marca;
-import com.pedrofranceschi.orderapi.entities.enums.Categoria;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Getter
 @Setter
@@ -20,19 +16,20 @@ import java.math.BigDecimal;
 public class ProdutoRequestDTO {
 
     @NotBlank(message = "O nome no produto e obrigatorio")
+    @Size(max = 150, message = "o nome deve ter no maximo 150 caracteres")
     private String nome;
 
     @NotBlank(message = "A descrição do produto e obrigatoria")
-    @Size(max = 50, message = "A descrição deve ter no maximo 100 caracteres")
+    @Size(max = 500, message = "A descrição deve ter no maximo 500 caracteres")
     private String descricao;
 
     @NotNull(message = "O preço do produto e obrigatorio")
+    @Positive(message = "O preço deve ser maior que zero")
     private BigDecimal preco;
 
     @NotNull(message = "A marca é obrigatória")
-    @Valid
     private Long marcaID;
 
-    @NotNull(message = "A categoria do produto e obrigatoria")
-    private Categoria categoria;
+    @NotEmpty(message = "Informe pelo menos uma categoria")
+    private List<Long> categoriasIds;
 }

@@ -1,6 +1,5 @@
 package com.pedrofranceschi.orderapi.dto;
 
-import com.pedrofranceschi.orderapi.entities.Cliente;
 import com.pedrofranceschi.orderapi.entities.Fornecedor;
 import lombok.*;
 

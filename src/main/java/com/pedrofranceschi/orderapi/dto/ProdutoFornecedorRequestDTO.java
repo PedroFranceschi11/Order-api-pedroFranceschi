@@ -24,8 +24,6 @@ public class ProdutoFornecedorRequestDTO {
     @NotNull(message = "O prazo de entrega é obrigatório")
     @Min(value = 0, message = "O prazo não pode ser negativo")
     private LocalDate prazoEntregaDias;
-    //não pode ser inferior a data de agora
-    //prazo de entrega de min 3 dias
 
 }
 

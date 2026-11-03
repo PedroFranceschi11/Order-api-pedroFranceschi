@@ -6,11 +6,11 @@ import com.pedrofranceschi.orderapi.entities.ItemPedido;
 import com.pedrofranceschi.orderapi.entities.Pedido;
 import com.pedrofranceschi.orderapi.entities.Produto;
 import com.pedrofranceschi.orderapi.entities.enums.StatusPedido;
+import com.pedrofranceschi.orderapi.exceptions.BusinessException;
 import com.pedrofranceschi.orderapi.exceptions.ResourceNotFoundException;
 import com.pedrofranceschi.orderapi.repositories.PedidoRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
-import org.hibernate.exception.DataException;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -51,16 +51,13 @@ public class PedidoService {
 
 
     private Pedido save(Pedido pedido){
-        try{
-            return pedidoRepository.save(pedido);
-        }catch (DataException e) {
-            throw new ResourceNotFoundException("Erro ao salvar no banco");
-        }
+        return pedidoRepository.save(pedido);
     }
 
     @Transactional
     public PedidoResponseDTO update(PedidoRequestDTO pedidoRequestDTO, Long id) {
         Pedido pedido = findById(id);
+        validarPedidoPendente(pedido);
         copyDtoToEntity(pedidoRequestDTO, pedido);
         pedido = save(pedido);
         return toResponseDTO(pedido);
@@ -69,7 +66,16 @@ public class PedidoService {
     @Transactional
     public void delete(Long id) {
         Pedido pedido = findById(id);
+        validarPedidoPendente(pedido);
         pedidoRepository.delete(pedido);
+    }
+
+    private void validarPedidoPendente(Pedido pedido) {
+        if (pedido.getStatus() != StatusPedido.PENDENTE) {
+            throw new BusinessException(
+                    "Somente pedidos pendentes podem ser alterados ou excluídos."
+            );
+        }
     }
 
     private Pedido toEntity(PedidoRequestDTO pedidoRequestDTO, Cliente cliente) {
@@ -85,7 +91,6 @@ public class PedidoService {
     }
 
     private void copyDtoToEntity(PedidoRequestDTO pedidoRequestDTO, Pedido pedido) {
-        pedido.setData(LocalDateTime.now());
         pedido.setCliente(clienteService.findById(pedidoRequestDTO.getClienteId()));
         preencherItens(pedidoRequestDTO, pedido);
     }
@@ -105,6 +110,7 @@ public class PedidoService {
 
     private PedidoResponseDTO toResponseDTO(Pedido pedido) {
         return PedidoResponseDTO.builder()
+                .id(pedido.getId())
                 .data(pedido.getData())
                 .status(pedido.getStatus())
                 .cliente(new ClienteResponseDTO(pedido.getCliente()))
@@ -120,7 +126,7 @@ public class PedidoService {
                 .nomeProduto(item.getProduto().getNome())
                 .quantidade(item.getQuantidade())
                 .precoUnitario(item.getPreco())
-                .subTotal(java.math.BigDecimal.valueOf(item.getQuantidade()).multiply(item.getPreco()))
+                .subTotal(item.getPreco().multiply(BigDecimal.valueOf(item.getQuantidade())))
                 .build();
     }
 }

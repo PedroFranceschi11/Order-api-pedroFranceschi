@@ -1,5 +1,7 @@
 package com.pedrofranceschi.orderapi.infra;
 
+import com.pedrofranceschi.orderapi.exceptions.BusinessException;
+import com.pedrofranceschi.orderapi.exceptions.DuplicateResourceException;
 import com.pedrofranceschi.orderapi.exceptions.ResourceNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -24,6 +26,18 @@ public class RestExceptionHandler {
     public ResponseEntity<RestErrorMessage> handleResourceNotFound(ResourceNotFoundException exception){
         RestErrorMessage response = new RestErrorMessage(HttpStatus.NOT_FOUND.value(),  exception.getMessage());
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    }
+
+    @ExceptionHandler(BusinessException.class)
+    public ResponseEntity<RestErrorMessage> handlerBusinessException(BusinessException exception){
+        RestErrorMessage response = new RestErrorMessage(HttpStatus.UNPROCESSABLE_CONTENT.value(),  exception.getMessage());
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body(response);
+    }
+
+    @ExceptionHandler(DuplicateResourceException.class)
+    public ResponseEntity<RestErrorMessage> handleDuplicateResource(DuplicateResourceException exception) {
+        RestErrorMessage response = new RestErrorMessage(HttpStatus.CONFLICT.value(), exception.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
@@ -87,13 +101,4 @@ public class RestExceptionHandler {
         );
         return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE).body(response);
     }
-
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<RestErrorMessage> handletIllegalArgument(IllegalArgumentException exception) {
-        RestErrorMessage response = new RestErrorMessage(
-                HttpStatus.BAD_REQUEST.value(), "Valor fornecido é inválido para este parâmetro. Verifique as opções permitidas."
-        );
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
-    }
-
 }

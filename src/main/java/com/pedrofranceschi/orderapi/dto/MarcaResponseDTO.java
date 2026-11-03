@@ -1,7 +1,6 @@
 package com.pedrofranceschi.orderapi.dto;
 
 import com.pedrofranceschi.orderapi.entities.Marca;
-import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;

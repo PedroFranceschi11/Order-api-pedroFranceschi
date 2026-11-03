@@ -1,11 +1,15 @@
 package com.pedrofranceschi.orderapi.entities;
 
-import com.pedrofranceschi.orderapi.entities.enums.Categoria;
 import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
 import java.util.Objects;
+import java.util.Set;
+import java.util.HashSet;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.JoinColumn;
 
 @Getter
 @Setter
@@ -35,8 +39,13 @@ public class Produto{
     @JoinColumn(name = "marca_id")
     private Marca marca;
 
-    @Enumerated(EnumType.STRING)
-    private Categoria categoria;
+    @ManyToMany
+    @JoinTable(
+            name = "produto_categoria",
+            joinColumns = @JoinColumn(name = "produto_id"),
+            inverseJoinColumns = @JoinColumn(name = "categoria_id")
+    )
+    private Set<Categoria> categorias = new HashSet<>();
 
     @Override
     public boolean equals(Object o) {

@@ -1,10 +1,10 @@
 package com.pedrofranceschi.orderapi.exceptions;
 
-public class ResourceNotFoundException extends RuntimeException {
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
 
-    public ResourceNotFoundException(){
-        super("O id buscado não foi encontrado!");
-    }
+@ResponseStatus(HttpStatus.NOT_FOUND)
+public class ResourceNotFoundException extends RuntimeException {
 
     public ResourceNotFoundException(String message){
         super(message);

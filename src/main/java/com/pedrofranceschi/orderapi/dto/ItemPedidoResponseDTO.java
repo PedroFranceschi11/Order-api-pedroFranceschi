@@ -1,8 +1,6 @@
 package com.pedrofranceschi.orderapi.dto;
 
 import com.pedrofranceschi.orderapi.entities.ItemPedido;
-import com.pedrofranceschi.orderapi.entities.Pedido;
-import com.pedrofranceschi.orderapi.entities.Produto;
 import lombok.*;
 
 import java.math.BigDecimal;

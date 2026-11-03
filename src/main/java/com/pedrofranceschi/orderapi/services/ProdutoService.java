@@ -1,22 +1,18 @@
 package com.pedrofranceschi.orderapi.services;
 
 import com.pedrofranceschi.orderapi.dto.*;
+import com.pedrofranceschi.orderapi.entities.Categoria;
 import com.pedrofranceschi.orderapi.entities.Marca;
-import com.pedrofranceschi.orderapi.entities.Pedido;
 import com.pedrofranceschi.orderapi.entities.Produto;
-import com.pedrofranceschi.orderapi.entities.ProdutoFornecedor;
-import com.pedrofranceschi.orderapi.entities.enums.Categoria;
 import com.pedrofranceschi.orderapi.exceptions.ResourceNotFoundException;
-import com.pedrofranceschi.orderapi.repositories.MarcaRepository;
-import com.pedrofranceschi.orderapi.repositories.ProdutoFornecedorRepository;
 import com.pedrofranceschi.orderapi.repositories.ProdutoRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
-import org.hibernate.exception.DataException;
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
@@ -24,6 +20,7 @@ public class ProdutoService {
 
     private final ProdutoRepository produtoRepository;
     private final MarcaService marcaService;
+    private final CategoriaService categoriaService;
 
     public List<Produto> findAll() {
         return produtoRepository.findAll();
@@ -42,12 +39,16 @@ public class ProdutoService {
         return produtos;
     }
 
-    public List<Produto> findByCategoria(Categoria categoria ){
-        List<Produto> produtos = produtoRepository.findByCategoria(categoria);
-        if(produtos.isEmpty()) {
-            throw new ResourceNotFoundException("Nenhum produto encontrado com o termo: " + categoria);
+    public List<ProdutoResponseDTO> findByCategoria(Long categoriaId) {
+        var categoria = categoriaService.findById(categoriaId);
+        List<Produto> produtos = produtoRepository.findByCategoriasId(categoria.getId());
+        if (produtos.isEmpty()) {
+            throw new ResourceNotFoundException(
+                    "Nenhum produto encontrado para a categoria: " + categoria.getNome());
         }
-        return produtos;
+        return produtos.stream()
+                .map(this::toResponseDTO)
+                .toList();
     }
 
     @Transactional
@@ -60,17 +61,13 @@ public class ProdutoService {
 
 
     private Produto save(Produto produto) {
-        try{
-            return produtoRepository.save(produto);
-        }catch (DataException e) {
-            throw new ResourceNotFoundException("Erro ao salvar no banco");
-        }
+        return produtoRepository.save(produto);
     }
 
     @Transactional
     public ProdutoResponseDTO update(ProdutoRequestDTO requestDTO, Long id) {
         var produto = findById(id);
-        produto = save(produto);
+        atualizarDadosProduto(requestDTO, produto);
         return toResponseDTO(produto);
     }
 
@@ -80,23 +77,43 @@ public class ProdutoService {
         produtoRepository.delete(produto);
     }
 
+    private Set<Categoria> buscarCategorias(List<Long> categoriasIds) {
+        return categoriasIds.stream()
+                .map(categoriaService::findById)
+                .collect(Collectors.toSet());
+    }
+
     private Produto toEntity(ProdutoRequestDTO dto, Marca marca) {
         return Produto.builder()
                 .nome(dto.getNome())
                 .descricao(dto.getDescricao())
                 .preco(dto.getPreco())
-                .categoria(dto.getCategoria())
+                .categorias(buscarCategorias(dto.getCategoriasIds()))
                 .marca(marca)
                 .build();
     }
 
     private ProdutoResponseDTO toResponseDTO(Produto produto) {
         return ProdutoResponseDTO.builder()
+                .id(produto.getId())
                 .nome(produto.getNome())
                 .descricao(produto.getDescricao())
-                .preco(produto.getPreco()) // Atribuição direta (BigDecimal para BigDecimal)
+                .preco(produto.getPreco())
                 .marca(new MarcaResponseDTO(produto.getMarca()))
-                .categoria(produto.getCategoria())
+                .categorias(
+                        produto.getCategorias().stream()
+                                .map(categoria -> new CategoriaResponseDTO(
+                                        categoria.getId(),
+                                        categoria.getNome())).toList()
+                )
                 .build();
+    }
+
+    private void atualizarDadosProduto(ProdutoRequestDTO dto, Produto produto) {
+        produto.setNome(dto.getNome());
+        produto.setDescricao(dto.getDescricao());
+        produto.setPreco(dto.getPreco());
+        produto.setMarca(marcaService.findById(dto.getMarcaID()));
+        produto.setCategorias(buscarCategorias(dto.getCategoriasIds()));
     }
 }

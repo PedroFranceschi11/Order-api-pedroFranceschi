@@ -1,6 +1,5 @@
 package com.pedrofranceschi.orderapi.services;
 
-import com.pedrofranceschi.orderapi.dto.EstadoResponseDTO;
 import com.pedrofranceschi.orderapi.entities.Estado;
 import com.pedrofranceschi.orderapi.exceptions.ResourceNotFoundException;
 import com.pedrofranceschi.orderapi.repositories.EstadoRepository;

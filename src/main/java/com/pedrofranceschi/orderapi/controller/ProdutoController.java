@@ -3,7 +3,6 @@ package com.pedrofranceschi.orderapi.controller;
 import com.pedrofranceschi.orderapi.dto.ProdutoRequestDTO;
 import com.pedrofranceschi.orderapi.dto.ProdutoResponseDTO;
 import com.pedrofranceschi.orderapi.entities.Produto;
-import com.pedrofranceschi.orderapi.entities.enums.Categoria;
 import com.pedrofranceschi.orderapi.services.ProdutoService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -35,10 +34,12 @@ public class ProdutoController {
         return ResponseEntity.ok().body(produtoService.findByNome(nome));
     }
 
-    @GetMapping(value = "/categoria/{categoria}")
-    public ResponseEntity<List<Produto>> findByCategoria(@PathVariable String categoria) {
-        Categoria categoriaEnum = Categoria.valueOf(categoria.toUpperCase());
-        List<Produto> list = produtoService.findByCategoria(categoriaEnum);
+    @GetMapping("/categoria/{categoriaId}")
+    public ResponseEntity<List<ProdutoResponseDTO>> findByCategoria(
+            @PathVariable Long categoriaId) {
+
+        List<ProdutoResponseDTO> list = produtoService.findByCategoria(categoriaId);
+
         return ResponseEntity.ok(list);
     }
 

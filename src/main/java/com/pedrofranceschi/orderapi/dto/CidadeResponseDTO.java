@@ -1,7 +1,7 @@
 package com.pedrofranceschi.orderapi.dto;
 
 import com.pedrofranceschi.orderapi.entities.Cidade;
-import com.pedrofranceschi.orderapi.entities.Estado;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 
@@ -12,6 +12,7 @@ import lombok.*;
 @Builder
 public class CidadeResponseDTO {
 
+    @NotNull
     private Long id;
 
     private String nome;

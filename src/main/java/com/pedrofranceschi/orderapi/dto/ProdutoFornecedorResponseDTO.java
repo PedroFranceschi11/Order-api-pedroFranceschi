@@ -20,12 +20,4 @@ public class ProdutoFornecedorResponseDTO {
 
     private String contatoFornecedor;
 
-
-    public ProdutoFornecedorResponseDTO(ProdutoFornecedor produtoFornecedor) {
-        this.id = produtoFornecedor.getId();
-        this.produtoId = produtoFornecedor.getProduto().getId();
-        this.nomeProduto = produtoFornecedor.getProduto().getNome();
-        this.contatoFornecedor = produtoFornecedor.getFornecedor().getContato();
-        this.fornecedorId = produtoFornecedor.getFornecedor().getId();
-    }
 }

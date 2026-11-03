@@ -2,7 +2,6 @@ package com.pedrofranceschi.orderapi.controller;
 
 import com.pedrofranceschi.orderapi.dto.FornecedorRequestDTO;
 import com.pedrofranceschi.orderapi.dto.FornecedorResponseDTO;
-import com.pedrofranceschi.orderapi.entities.Estado;
 import com.pedrofranceschi.orderapi.entities.Fornecedor;
 import com.pedrofranceschi.orderapi.services.FornecedorService;
 import jakarta.validation.Valid;

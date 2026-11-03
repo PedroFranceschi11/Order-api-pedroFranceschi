@@ -15,5 +15,4 @@ public class RestErrorMessage {
     private Integer status;
     private String message;
 
-
 }

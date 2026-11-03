@@ -3,12 +3,13 @@ package com.pedrofranceschi.orderapi.services;
 import com.pedrofranceschi.orderapi.dto.*;
 import com.pedrofranceschi.orderapi.entities.Cidade;
 import com.pedrofranceschi.orderapi.entities.Cliente;
+import com.pedrofranceschi.orderapi.exceptions.DuplicateResourceException;
 import com.pedrofranceschi.orderapi.exceptions.ResourceNotFoundException;
 
 import com.pedrofranceschi.orderapi.repositories.ClienteRepository;
+import com.pedrofranceschi.orderapi.repositories.FornecedorRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
-import org.hibernate.exception.DataException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -19,6 +20,7 @@ public class ClienteService {
 
     private final ClienteRepository clienteRepository;
     private final CidadeService cidadeService;
+    private final FornecedorRepository fornecedorRepository;
 
     public Cliente findById(Long id) {
         return clienteRepository.findById(id)
@@ -41,18 +43,16 @@ public class ClienteService {
     @Transactional
     public ClienteResponseDTO vincularEntidade(ClienteRequestDTO dto) {
         var cidade = cidadeService.findById(dto.getCidadeID());
+        validarCNPJDisponivel(dto.getCNPJ());
+        validarCNPJFornecedor(dto.getCNPJ());
+        validarContatoDisponivel(dto.getContato());
         Cliente cliente = toEntity(dto, cidade);
         cliente = save(cliente);
         return toResponseDTO(cliente);
-
     }
 
     private Cliente save(Cliente cliente){
-        try{
-            return clienteRepository.save(cliente);
-        }catch (DataException e) {
-            throw new ResourceNotFoundException("Erro ao salvar no banco");
-        }
+        return clienteRepository.save(cliente);
     }
 
     @Transactional
@@ -62,20 +62,58 @@ public class ClienteService {
     }
 
     @Transactional
-    public ClienteResponseDTO update (ClienteRequestDTO clienteRequestDTO, Long id) {
+    public ClienteResponseDTO update(ClienteRequestDTO clienteRequestDTO, Long id) {
         Cliente cliente = findById(id);
+
+        validarClienteDisponivelCNPJValido(cliente.getId(), clienteRequestDTO.getCNPJ());
+        validarCNPJFornecedor(clienteRequestDTO.getCNPJ());
+
+        validarContatoDisponivelParaEdicao(clienteRequestDTO.getContato(), cliente.getId());
+
         copyDtoToEntity(clienteRequestDTO, cliente);
         cliente = save(cliente);
-        return toClienteDTO(cliente);
 
+        return toClienteDTO(cliente);
     }
 
-    public void copyDtoToEntity(ClienteRequestDTO clienteRequestDTO, Cliente cliente ) {
+    private void validarContatoDisponivelParaEdicao(String contato, Long clienteId) {
+        if (clienteRepository.existsByContatoAndIdNot(contato, clienteId)) {
+            throw new DuplicateResourceException("Contato já vinculado a outro cliente.");
+        }
+    }
+
+    private void validarCNPJFornecedor(String CNPJ) {
+        if (fornecedorRepository.existsByCNPJ(CNPJ)) {
+            throw new DuplicateResourceException(
+                    "CNPJ já vinculado a um fornecedor."
+            );
+        }
+    }
+
+    private void copyDtoToEntity(ClienteRequestDTO clienteRequestDTO, Cliente cliente ) {
         cliente.setNome(clienteRequestDTO.getNome());
         cliente.setCNPJ(clienteRequestDTO.getCNPJ());
         cliente.setContato(clienteRequestDTO.getContato());
         Cidade cidade = cidadeService.findById(clienteRequestDTO.getCidadeID());
         cliente.setCidade(cidade);
+    }
+
+    private void validarCNPJDisponivel(String CNPJ){
+        if(clienteRepository.existsByCNPJ(CNPJ)){
+            throw new DuplicateResourceException("CNPJ ja vinculado a um cliente.");
+        }
+    }
+
+    private void validarClienteDisponivelCNPJValido(Long clienteId, String CNPJ){
+        if(clienteRepository.existsByCNPJAndIdNot(CNPJ, clienteId)){
+            throw new DuplicateResourceException("CNPJ ja vinculado a outro cliente.");
+        }
+    }
+
+    private void validarContatoDisponivel(String contato){
+        if(clienteRepository.existsByContato(contato)){
+            throw new DuplicateResourceException("Contato ja vinculado a um cliente.");
+        }
     }
 
     private ClienteResponseDTO toResponseDTO(Cliente cliente){

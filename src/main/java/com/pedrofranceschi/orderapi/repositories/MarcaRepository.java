@@ -8,5 +8,9 @@ import java.util.List;
 public interface MarcaRepository extends JpaRepository<Marca, Long> {
 
     List<Marca> findByNomeContainingIgnoreCase (String nome);
+
+    boolean existsByNome(String nome);
+
+    boolean existsByNomeAndIdNot(String nome, Long marca);
 }
 

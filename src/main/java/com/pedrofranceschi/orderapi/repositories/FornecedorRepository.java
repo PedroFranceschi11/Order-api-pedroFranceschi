@@ -9,5 +9,10 @@ public interface FornecedorRepository extends JpaRepository<Fornecedor, Long> {
 
     List<Fornecedor> findByNomeContainingIgnoreCase (String nome);
 
+    boolean existsByCNPJ(String CNPJ);
+
+    boolean existsByContato(String contato);
+
+    boolean existsByCNPJAndIdNot(String CNPJ, Long fornecedorId);
 }
 

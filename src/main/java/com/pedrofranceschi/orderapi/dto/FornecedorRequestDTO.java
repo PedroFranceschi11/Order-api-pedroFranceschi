@@ -1,6 +1,5 @@
 package com.pedrofranceschi.orderapi.dto;
 
-import com.pedrofranceschi.orderapi.entities.Fornecedor;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;

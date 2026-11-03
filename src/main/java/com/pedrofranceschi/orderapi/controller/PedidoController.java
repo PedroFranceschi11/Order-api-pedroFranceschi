@@ -1,14 +1,10 @@
 package com.pedrofranceschi.orderapi.controller;
-import com.pedrofranceschi.orderapi.dto.ClienteRequestDTO;
-import com.pedrofranceschi.orderapi.dto.ClienteResponseDTO;
 import com.pedrofranceschi.orderapi.dto.PedidoRequestDTO;
 import com.pedrofranceschi.orderapi.dto.PedidoResponseDTO;
 import com.pedrofranceschi.orderapi.entities.Pedido;
-import com.pedrofranceschi.orderapi.repositories.PedidoRepository;
 import com.pedrofranceschi.orderapi.services.PedidoService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
-import org.apache.coyote.Response;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

@@ -1,6 +1,5 @@
 package com.pedrofranceschi.orderapi.dto;
 
-import com.pedrofranceschi.orderapi.entities.Cidade;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
