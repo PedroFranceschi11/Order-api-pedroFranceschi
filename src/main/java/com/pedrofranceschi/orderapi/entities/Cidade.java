@@ -10,7 +10,10 @@ import java.util.Objects;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@Table(name = "cidade")
+@Table(
+        name = "cidade",
+        uniqueConstraints = @UniqueConstraint(name = "uk_cidade_nome_estado", columnNames = {"nome", "estado_id"})
+)
 @Entity
 public class Cidade {
 
@@ -22,8 +25,8 @@ public class Cidade {
     @Column(length = 32,nullable = false)
     private String nome;
 
-    @ManyToOne
-    @JoinColumn(name = "estado_id")
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "estado_id", nullable = false)
     private Estado estado;
 
     @Override

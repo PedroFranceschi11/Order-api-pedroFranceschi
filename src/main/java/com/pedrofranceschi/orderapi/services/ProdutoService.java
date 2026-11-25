@@ -10,6 +10,7 @@ import com.pedrofranceschi.orderapi.exceptions.ResourceNotFoundException;
 import com.pedrofranceschi.orderapi.repositories.ProdutoRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -26,16 +27,16 @@ public class ProdutoService {
     private final CategoriaService categoriaService;
     private final FornecedorService fornecedorService;
 
-    public List<Produto> findAll() {
+    public List<Produto> buscarTodosProdutos() {
         return produtoRepository.findAll();
     }
 
-    public Produto findById(Long id) {
+    public Produto buscarPorProdutoId(Long id) {
         return produtoRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("Produto não encontrado com o id: " +  id));
     }
 
-    public List<Produto> findByNome(String nome) {
+    public List<Produto> buscarProdutosPorNome(String nome) {
         List<Produto> produtos = produtoRepository.findByNomeContainingIgnoreCase(nome);
         if (produtos.isEmpty()){
             throw new ResourceNotFoundException("Nenhum produto encontrado com o termo: " + nome);
@@ -43,72 +44,76 @@ public class ProdutoService {
         return produtos;
     }
 
-    public List<ProdutoResponseDTO> findByCategoria(Long categoriaId) {
-        var categoria = categoriaService.findById(categoriaId);
+    public List<ProdutoResponseDTO> buscarProdutosPorCategoria(Long categoriaId) {
+        var categoria = categoriaService.buscarPorCategoriaId(categoriaId);
         List<Produto> produtos = produtoRepository.findByCategoriasId(categoria.getId());
         if (produtos.isEmpty()) {
             throw new ResourceNotFoundException(
                     "Nenhum produto encontrado para a categoria: " + categoria.getNome());
         }
         return produtos.stream()
-                .map(this::toResponseDTO)
+                .map(this::converterEntidadeProdutoParaProdutoResponseDTO)
                 .toList();
     }
 
     @Transactional
-    public ProdutoResponseDTO vincularEntidade(ProdutoRequestDTO dto) {
-        var marca = marcaService.findById(dto.getMarcaID());
-        var fornecedor = fornecedorService.findById(dto.getFornecedorId());
-        validarPrazoDeEntrega(dto.getPrazoEntrega());
-        var produto = toEntity(dto, marca, fornecedor);
-        produto = save(produto);
-        return toResponseDTO(produto);
+    public ProdutoResponseDTO cadastrarProduto(ProdutoRequestDTO dto) {
+        var marca = marcaService.buscarMarcaPorId(dto.getMarcaID());
+        var fornecedor = fornecedorService.buscarPorFornecedorId(dto.getFornecedorId());
+        validarPrazoDeEntregaDoProduto(dto.getPrazoEntrega());
+        var produto = converterProdutoRequestParaEntidade(dto, marca, fornecedor);
+        produto = salvarProduto(produto);
+        return converterEntidadeProdutoParaProdutoResponseDTO(produto);
     }
 
 
-    private Produto save(Produto produto) {
-        return produtoRepository.save(produto);
+    private Produto salvarProduto(Produto produto) {
+        try {
+            return produtoRepository.saveAndFlush(produto);
+        } catch (DataIntegrityViolationException e) {
+            throw new BusinessException("Já existe um produto com esse nome para este fornecedor!");
+        }
     }
 
     @Transactional
-    public ProdutoResponseDTO update(ProdutoRequestDTO requestDTO, Long id) {
-        var produto = findById(id);
+    public ProdutoResponseDTO atualizarProduto(ProdutoRequestDTO requestDTO, Long id) {
+        var produto = buscarPorProdutoId(id);
         atualizarDadosProduto(requestDTO, produto);
-        return toResponseDTO(produto);
+        return converterEntidadeProdutoParaProdutoResponseDTO(produto);
     }
 
     @Transactional
-    public void delete(Long id) {
-        Produto produto = findById(id);
+    public void removerProduto(Long id) {
+        Produto produto = buscarPorProdutoId(id);
         produtoRepository.delete(produto);
     }
 
-    private Set<Categoria> buscarCategorias(List<Long> categoriasIds) {
+    private Set<Categoria> buscarCategoriaPorId(List<Long> categoriasIds) {
         return categoriasIds.stream()
-                .map(categoriaService::findById)
+                .map(categoriaService::buscarPorCategoriaId)
                 .collect(Collectors.toSet());
     }
 
-    private Produto toEntity(ProdutoRequestDTO dto, Marca marca, Fornecedor fornecedor) {
+    private Produto converterProdutoRequestParaEntidade(ProdutoRequestDTO dto, Marca marca, Fornecedor fornecedor) {
         return Produto.builder()
                 .nome(dto.getNome())
                 .descricao(dto.getDescricao())
                 .preco(dto.getPreco())
-                .categorias(buscarCategorias(dto.getCategoriasIds()))
+                .categorias(buscarCategoriaPorId(dto.getCategoriasIds()))
                 .marca(marca)
                 .fornecedor(fornecedor)
                 .prazoEntrega(dto.getPrazoEntrega())
                 .build();
     }
 
-    private void validarPrazoDeEntrega(LocalDate dataPrevistaEntrega) {
+    private void validarPrazoDeEntregaDoProduto(LocalDate dataPrevistaEntrega) {
         LocalDate dataMinimaEntrega = LocalDate.now().plusDays(3);
         if (dataPrevistaEntrega.isBefore(dataMinimaEntrega)) {
             throw new BusinessException("A data prevista de entrega deve ser de no mínimo 3 dias a partir de hoje!");
         }
     }
 
-    private ProdutoResponseDTO toResponseDTO(Produto produto) {
+    private ProdutoResponseDTO converterEntidadeProdutoParaProdutoResponseDTO(Produto produto) {
         return ProdutoResponseDTO.builder()
                 .id(produto.getId())
                 .nome(produto.getNome())
@@ -128,10 +133,10 @@ public class ProdutoService {
         produto.setNome(dto.getNome());
         produto.setDescricao(dto.getDescricao());
         produto.setPreco(dto.getPreco());
-        produto.setMarca(marcaService.findById(dto.getMarcaID()));
-        produto.setFornecedor(fornecedorService.findById(dto.getFornecedorId()));
+        produto.setMarca(marcaService.buscarMarcaPorId(dto.getMarcaID()));
+        produto.setFornecedor(fornecedorService.buscarPorFornecedorId(dto.getFornecedorId()));
         produto.setPrazoEntrega(dto.getPrazoEntrega());
-        produto.setCategorias(buscarCategorias(dto.getCategoriasIds()));
-        validarPrazoDeEntrega(dto.getPrazoEntrega());
+        produto.setCategorias(buscarCategoriaPorId(dto.getCategoriasIds()));
+        validarPrazoDeEntregaDoProduto(dto.getPrazoEntrega());
     }
 }

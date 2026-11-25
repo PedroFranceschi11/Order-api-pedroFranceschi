@@ -20,34 +20,34 @@ public class FornecedorController {
     private final FornecedorService fornecedorService;
 
     @GetMapping
-    public ResponseEntity<List<Fornecedor>> findAll() {
-        return ResponseEntity.ok().body(fornecedorService.findAll());
+    public ResponseEntity<List<Fornecedor>> buscarTodosFornecedores() {
+        return ResponseEntity.ok().body(fornecedorService.buscarTodosFornecedores());
     }
 
     @GetMapping(value = "/{id}")
-    public ResponseEntity<Fornecedor> findById(@PathVariable Long id) {
-        return ResponseEntity.ok().body(fornecedorService.findById(id));
+    public ResponseEntity<Fornecedor> buscarPorFornecedorId(@PathVariable Long id) {
+        return ResponseEntity.ok().body(fornecedorService.buscarPorFornecedorId(id));
     }
 
     @GetMapping(value = "/nome/{nome}")
-    public ResponseEntity <List<Fornecedor>> findByNome(@PathVariable String nome) {
-        return ResponseEntity.ok().body(fornecedorService.findByNome(nome));
+    public ResponseEntity <List<Fornecedor>> buscarFornecedorPorNome(@PathVariable String nome) {
+        return ResponseEntity.ok().body(fornecedorService.buscarFornecedorPorNome(nome));
     }
 
     @PostMapping
-    public ResponseEntity<FornecedorResponseDTO> insert(@RequestBody @Valid FornecedorRequestDTO fornecedor) {
-        FornecedorResponseDTO response = fornecedorService.vincularEntidade(fornecedor);
+    public ResponseEntity<FornecedorResponseDTO> cadastrarFornecedor(@RequestBody @Valid FornecedorRequestDTO fornecedor) {
+        FornecedorResponseDTO response = fornecedorService.cadastrarFornecedor(fornecedor);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<FornecedorResponseDTO> update(@RequestBody @Valid FornecedorRequestDTO fornecedor, @PathVariable  Long id){
-        return ResponseEntity.ok().body(fornecedorService.update(fornecedor, id));
+    public ResponseEntity<FornecedorResponseDTO> atualizarFornecedor(@RequestBody @Valid FornecedorRequestDTO fornecedor, @PathVariable  Long id){
+        return ResponseEntity.ok().body(fornecedorService.atualizarFornecedor(fornecedor, id));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        fornecedorService.delete(id);
+    public ResponseEntity<Void> removerFornecedor(@PathVariable Long id) {
+        fornecedorService.removerFornecedor(id);
         return ResponseEntity.noContent().build();
     }
 }

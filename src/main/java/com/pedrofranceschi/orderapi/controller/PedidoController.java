@@ -18,35 +18,35 @@ public class PedidoController {
     private final PedidoService pedidoService;
 
     @GetMapping
-    public ResponseEntity<List<Pedido>> findAll() {
-        return ResponseEntity.ok().body(pedidoService.findAll());
+    public ResponseEntity<List<Pedido>> buscarTodosPedidos() {
+        return ResponseEntity.ok().body(pedidoService.buscarTodosPedidos());
     }
 
     @GetMapping(value ="/{id}")
-    public ResponseEntity<Pedido> findByiD(@PathVariable Long id) {
-        return ResponseEntity.ok().body(pedidoService.findById(id));
+    public ResponseEntity<Pedido> buscarPorId(@PathVariable Long id) {
+        return ResponseEntity.ok().body(pedidoService.buscarPorId(id));
     }
 
     @GetMapping(value = "/cliente/{ClienteId}")
-    public ResponseEntity<List<Pedido>> findByClienteId(@PathVariable Long ClienteId) {
-        return ResponseEntity.ok().body(pedidoService.findByClienteId(ClienteId));
+    public ResponseEntity<List<Pedido>> buscarPedidoPorClienteId(@PathVariable Long ClienteId) {
+        return ResponseEntity.ok().body(pedidoService.buscarPedidoPorClienteId(ClienteId));
     }
 
     @PostMapping
-    public ResponseEntity<PedidoResponseDTO> insert(@RequestBody @Valid PedidoRequestDTO pedido){
-        PedidoResponseDTO response = pedidoService.vincularEntidade(pedido);
+    public ResponseEntity<PedidoResponseDTO> cadastrarPedido(@RequestBody @Valid PedidoRequestDTO pedido){
+        PedidoResponseDTO response = pedidoService.cadastrarPedido(pedido);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        pedidoService.delete(id);
+    public ResponseEntity<Void> removerPedido(@PathVariable Long id) {
+        pedidoService.removerPedido(id);
         return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<PedidoResponseDTO> update(@RequestBody @Valid PedidoRequestDTO pedido, @PathVariable Long id){
-        return ResponseEntity.ok().body(pedidoService.update(pedido, id));
+    public ResponseEntity<PedidoResponseDTO> atualizarPedido(@RequestBody @Valid PedidoRequestDTO pedido, @PathVariable Long id){
+        return ResponseEntity.ok().body(pedidoService.atualizarPedido(pedido, id));
     }
 
 

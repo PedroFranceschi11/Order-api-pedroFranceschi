@@ -14,18 +14,16 @@ public class EstadoService {
 
     private final EstadoRepository estadoRepository;
 
-    public List<Estado> findAll() {
+    public List<Estado> buscarTodosEstados() {
         return estadoRepository.findAll();
     }
 
-    public Estado findById(Long id) {
-        Estado estado = estadoRepository.findById(id)
+    public Estado buscarEstadoPorId(Long id) {
+        return estadoRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Estado não encontrado com o id: " + id));
-        return estado;
     }
 
-    public List<Estado> findByNome (String nome){
-        List<Estado> estados = estadoRepository.findByNomeContainingIgnoreCase(nome);
-        return estados;
+    public List<Estado> buscarEstadoPorNome(String nome){
+        return estadoRepository.findByNomeContainingIgnoreCase(nome);
     }
 }

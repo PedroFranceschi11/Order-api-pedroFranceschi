@@ -20,43 +20,43 @@ public class ProdutoController {
     private final ProdutoService produtoService;
 
     @GetMapping
-    public ResponseEntity<List<Produto>> findAll() {
-        return ResponseEntity.ok().body(produtoService.findAll());
+    public ResponseEntity<List<Produto>> buscarTodosProdutos() {
+        return ResponseEntity.ok().body(produtoService.buscarTodosProdutos());
     }
 
     @GetMapping(value = "/{id}")
-    public ResponseEntity<Produto> findById(@PathVariable Long id) {
-        return ResponseEntity.ok().body(produtoService.findById(id));
+    public ResponseEntity<Produto> buscarPorProdutoId(@PathVariable Long id) {
+        return ResponseEntity.ok().body(produtoService.buscarPorProdutoId(id));
     }
 
     @GetMapping(value = "/nome/{nome}")
-    public ResponseEntity<List<Produto>> findByNome(@PathVariable String nome) {
-        return ResponseEntity.ok().body(produtoService.findByNome(nome));
+    public ResponseEntity<List<Produto>> buscarPorNome(@PathVariable String nome) {
+        return ResponseEntity.ok().body(produtoService.buscarProdutosPorNome(nome));
     }
 
     @GetMapping("/categoria/{categoriaId}")
-    public ResponseEntity<List<ProdutoResponseDTO>> findByCategoria(
+    public ResponseEntity<List<ProdutoResponseDTO>> buscarPorCategoriaId(
             @PathVariable Long categoriaId) {
 
-        List<ProdutoResponseDTO> list = produtoService.findByCategoria(categoriaId);
+        List<ProdutoResponseDTO> list = produtoService.buscarProdutosPorCategoria(categoriaId);
 
         return ResponseEntity.ok(list);
     }
 
     @PostMapping
-    public ResponseEntity<ProdutoResponseDTO> insert(@Valid @RequestBody ProdutoRequestDTO dto) {
-        ProdutoResponseDTO response = produtoService.vincularEntidade(dto);
+    public ResponseEntity<ProdutoResponseDTO> cadastrarProduto(@Valid @RequestBody ProdutoRequestDTO dto) {
+        ProdutoResponseDTO response = produtoService.cadastrarProduto(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @PutMapping(value = "/{id}")
-    public ResponseEntity<ProdutoResponseDTO> update(@RequestBody @Valid ProdutoRequestDTO produto, @PathVariable Long id) {
-        return ResponseEntity.ok().body(produtoService.update(produto, id));
+    public ResponseEntity<ProdutoResponseDTO> atualizarProduto(@RequestBody @Valid ProdutoRequestDTO produto, @PathVariable Long id) {
+        return ResponseEntity.ok().body(produtoService.atualizarProduto(produto, id));
     }
 
     @DeleteMapping(value = "/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        produtoService.delete(id);
+    public ResponseEntity<Void> removerProduto(@PathVariable Long id) {
+        produtoService.removerProduto(id);
         return ResponseEntity.noContent().build();
     }
 }

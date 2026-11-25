@@ -20,34 +20,34 @@ public class MarcaController {
     private final MarcaService marcaService;
 
     @GetMapping
-    public ResponseEntity<List<Marca>> findAll() {
-        return ResponseEntity.ok().body(marcaService.findAll());
+    public ResponseEntity<List<Marca>> buscarTodasMarcas() {
+        return ResponseEntity.ok().body(marcaService.buscarTodasMarcas());
     }
 
     @GetMapping(value = "/{id}")
-    public ResponseEntity<Marca> findById(@PathVariable Long id) {
-        return ResponseEntity.ok().body(marcaService.findById(id));
+    public ResponseEntity<Marca> buscarMarcaPorId(@PathVariable Long id) {
+        return ResponseEntity.ok().body(marcaService.buscarMarcaPorId(id));
     }
 
     @GetMapping(value = "/nome/{nome}")
-    public ResponseEntity <List<Marca>> findByUf(@PathVariable String nome){
-        return ResponseEntity.ok().body(marcaService.findByNome(nome));
+    public ResponseEntity <List<Marca>> buscarMarcaPorNome(@PathVariable String nome){
+        return ResponseEntity.ok().body(marcaService.buscarMarcaPorNome(nome));
     }
 
     @PostMapping
-    public ResponseEntity<MarcaResponseDTO> insert(@RequestBody @Valid MarcaRequestDTO marca) {
-        MarcaResponseDTO response = marcaService.insert(marca);
+    public ResponseEntity<MarcaResponseDTO> cadastrarMarca(@RequestBody @Valid MarcaRequestDTO marca) {
+        MarcaResponseDTO response = marcaService.cadastrarMarca(marca);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @PutMapping(value = "/{id}")
-    public ResponseEntity<MarcaResponseDTO> update(@RequestBody @Valid MarcaRequestDTO marca, @PathVariable Long id){
-        return ResponseEntity.ok().body(marcaService.update(marca, id));
+    public ResponseEntity<MarcaResponseDTO> atualizarEntidade(@RequestBody @Valid MarcaRequestDTO marca, @PathVariable Long id){
+        return ResponseEntity.ok().body(marcaService.atualizarEntidade(marca, id));
     }
 
     @DeleteMapping(value = "/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        marcaService.delete(id);
+    public ResponseEntity<Void> removerMarca(@PathVariable Long id) {
+        marcaService.removerMarca(id);
         return ResponseEntity.noContent().build();
     }
 

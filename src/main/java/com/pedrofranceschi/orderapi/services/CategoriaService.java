@@ -9,6 +9,7 @@ import com.pedrofranceschi.orderapi.exceptions.ResourceNotFoundException;
 import com.pedrofranceschi.orderapi.repositories.CategoriaRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -19,56 +20,51 @@ public class CategoriaService {
 
     private final CategoriaRepository categoriaRepository;
 
-    public List<CategoriaResponseDTO> findAll() {
+    public List<CategoriaResponseDTO> buscarTodasCategorias() {
         return categoriaRepository.findAll()
                 .stream()
-                .map(this::toResponseDTO)
+                .map(this::coneverterEntidadeCategoriaParaCategoriaResponseDTO)
                 .toList();
     }
 
-    public Categoria findById(Long id) {
+    public Categoria buscarPorCategoriaId(Long id) {
         return categoriaRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Categoria não encontrada com o id: " + id));
     }
 
-    public CategoriaResponseDTO findByIdResponse(Long id) {
-        return toResponseDTO(findById(id));
+    public CategoriaResponseDTO buscarPorId(Long id) {
+        return coneverterEntidadeCategoriaParaCategoriaResponseDTO(buscarPorCategoriaId(id));
     }
 
-    public CategoriaResponseDTO findByNome(String nome) {
+    public CategoriaResponseDTO buscarCategoriaPorNome(String nome) {
         Categoria categoria = categoriaRepository.findByNomeIgnoreCase(nome)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Categoria não encontrada com o nome: " + nome));
 
-        return toResponseDTO(categoria);
+        return coneverterEntidadeCategoriaParaCategoriaResponseDTO(categoria);
     }
 
     @Transactional
-    public CategoriaResponseDTO insert(CategoriaRequestDTO dto) {
+    public CategoriaResponseDTO cadastrarCategoria(CategoriaRequestDTO dto) {
         validarNomeDisponivel(dto.getNome());
-
         Categoria categoria = Categoria.builder()
                 .nome(dto.getNome().trim())
                 .build();
-
-        return toResponseDTO(save(categoria));
+        return coneverterEntidadeCategoriaParaCategoriaResponseDTO(salvarCategoria(categoria));
     }
 
     @Transactional
-    public CategoriaResponseDTO update(Long id, CategoriaRequestDTO dto) {
-        Categoria categoria = findById(id);
-
+    public CategoriaResponseDTO atualizarCategoria(Long id, CategoriaRequestDTO dto) {
+        Categoria categoria = buscarPorCategoriaId(id);
         validarNomeDisponivelParaEdicao(dto.getNome(), id);
-
         categoria.setNome(dto.getNome().trim());
-
-        return toResponseDTO(save(categoria));
+        return coneverterEntidadeCategoriaParaCategoriaResponseDTO(salvarCategoria(categoria));
     }
 
     @Transactional
-    public void delete(Long id) {
-        Categoria categoria = findById(id);
+    public void removerCategoria(Long id) {
+        Categoria categoria = buscarPorCategoriaId(id);
         if (!categoria.getProdutos().isEmpty()) {
             throw new BusinessException(
                     "Não é possível excluir uma categoria vinculada a produtos.");
@@ -76,11 +72,15 @@ public class CategoriaService {
         categoriaRepository.delete(categoria);
     }
 
-    private Categoria save(Categoria categoria) {
-        return categoriaRepository.save(categoria);
+    private Categoria salvarCategoria(Categoria categoria) {
+        try {
+            return categoriaRepository.saveAndFlush(categoria);
+        } catch (DataIntegrityViolationException e) {
+            throw new BusinessException("Já existe uma categoria com esse nome!");
+        }
     }
 
-    private CategoriaResponseDTO toResponseDTO(Categoria categoria) {
+    private CategoriaResponseDTO coneverterEntidadeCategoriaParaCategoriaResponseDTO(Categoria categoria) {
         return CategoriaResponseDTO.builder()
                 .id(categoria.getId())
                 .nome(categoria.getNome())

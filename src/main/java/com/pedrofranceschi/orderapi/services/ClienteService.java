@@ -3,6 +3,7 @@ package com.pedrofranceschi.orderapi.services;
 import com.pedrofranceschi.orderapi.dto.*;
 import com.pedrofranceschi.orderapi.entities.Cidade;
 import com.pedrofranceschi.orderapi.entities.Cliente;
+import com.pedrofranceschi.orderapi.exceptions.BusinessException;
 import com.pedrofranceschi.orderapi.exceptions.DuplicateResourceException;
 import com.pedrofranceschi.orderapi.exceptions.ResourceNotFoundException;
 
@@ -10,6 +11,7 @@ import com.pedrofranceschi.orderapi.repositories.ClienteRepository;
 import com.pedrofranceschi.orderapi.repositories.FornecedorRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -22,16 +24,16 @@ public class ClienteService {
     private final CidadeService cidadeService;
     private final FornecedorRepository fornecedorRepository;
 
-    public Cliente findById(Long id) {
+    public Cliente buscarPorId(Long id) {
         return clienteRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Cliente não encontrado com o id: " + id));
     }
 
-    public List<Cliente> findAll() {
+    public List<Cliente> buscarTodosClientes() {
                 return clienteRepository.findAll();
     }
 
-    public List<Cliente> findByNome(String nome) {
+    public List<Cliente> buscarClientePorNome(String nome) {
         List<Cliente> clientes = clienteRepository.findByNomeContainingIgnoreCase(nome);
         if(clientes.isEmpty()){
             throw new ResourceNotFoundException("Cliente não encontrado com o termo: " + nome);
@@ -41,38 +43,38 @@ public class ClienteService {
     }
 
     @Transactional
-    public ClienteResponseDTO vincularEntidade(ClienteRequestDTO dto) {
-        var cidade = cidadeService.findById(dto.getCidadeID());
+    public ClienteResponseDTO cadastrarCliente(ClienteRequestDTO dto) {
+        var cidade = cidadeService.buscarCidadePorId(dto.getCidadeID());
         validarCNPJDisponivel(dto.getCNPJ());
         validarCNPJFornecedor(dto.getCNPJ());
         validarContatoDisponivel(dto.getContato());
-        Cliente cliente = toEntity(dto, cidade);
-        cliente = save(cliente);
-        return toResponseDTO(cliente);
+        Cliente cliente = converterClienteRequestParaEntidade(dto, cidade);
+        cliente = salvarCliente(cliente);
+        return converterEntidadeClienteParaClienteResponseDTO(cliente);
     }
 
-    private Cliente save(Cliente cliente){
-        return clienteRepository.save(cliente);
+    private Cliente salvarCliente(Cliente cliente) {
+        try {
+            return clienteRepository.saveAndFlush(cliente);
+        } catch (DataIntegrityViolationException e) {
+            throw new BusinessException("Já existe um cliente com esse CNPJ!");
+        }
     }
 
     @Transactional
-    public void delete(Long id) {
-        Cliente cliente = findById(id);
+    public void removerCliente(Long id) {
+        Cliente cliente = buscarPorId(id);
         clienteRepository.delete(cliente);
     }
 
     @Transactional
-    public ClienteResponseDTO update(ClienteRequestDTO clienteRequestDTO, Long id) {
-        Cliente cliente = findById(id);
-
+    public ClienteResponseDTO atualizarCliente(ClienteRequestDTO clienteRequestDTO, Long id) {
+        Cliente cliente = buscarPorId(id);
         validarClienteDisponivelCNPJValido(cliente.getId(), clienteRequestDTO.getCNPJ());
         validarCNPJFornecedor(clienteRequestDTO.getCNPJ());
-
         validarContatoDisponivelParaEdicao(clienteRequestDTO.getContato(), cliente.getId());
-
-        copyDtoToEntity(clienteRequestDTO, cliente);
-        cliente = save(cliente);
-
+        converterClienteRequestParaEntidade(clienteRequestDTO, cliente);
+        cliente = salvarCliente(cliente);
         return toClienteDTO(cliente);
     }
 
@@ -90,11 +92,11 @@ public class ClienteService {
         }
     }
 
-    private void copyDtoToEntity(ClienteRequestDTO clienteRequestDTO, Cliente cliente ) {
+    private void converterClienteRequestParaEntidade(ClienteRequestDTO clienteRequestDTO, Cliente cliente ) {
         cliente.setNome(clienteRequestDTO.getNome());
         cliente.setCNPJ(clienteRequestDTO.getCNPJ());
         cliente.setContato(clienteRequestDTO.getContato());
-        Cidade cidade = cidadeService.findById(clienteRequestDTO.getCidadeID());
+        Cidade cidade = cidadeService.buscarCidadePorId(clienteRequestDTO.getCidadeID());
         cliente.setCidade(cidade);
     }
 
@@ -116,7 +118,7 @@ public class ClienteService {
         }
     }
 
-    private ClienteResponseDTO toResponseDTO(Cliente cliente){
+    private ClienteResponseDTO converterEntidadeClienteParaClienteResponseDTO(Cliente cliente){
         return ClienteResponseDTO.builder()
                 .id(cliente.getId())
                 .nome(cliente.getNome())
@@ -126,7 +128,7 @@ public class ClienteService {
                 .build();
     }
 
-    private Cliente toEntity(ClienteRequestDTO clienteRequestDTO, Cidade cidade) {
+    private Cliente converterClienteRequestParaEntidade(ClienteRequestDTO clienteRequestDTO, Cidade cidade) {
         return Cliente.builder()
                 .nome(clienteRequestDTO.getNome())
                 .CNPJ(clienteRequestDTO.getCNPJ())

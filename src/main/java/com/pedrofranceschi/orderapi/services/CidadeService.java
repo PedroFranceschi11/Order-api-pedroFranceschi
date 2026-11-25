@@ -5,6 +5,7 @@ import com.pedrofranceschi.orderapi.dto.CidadeResponseDTO;
 import com.pedrofranceschi.orderapi.dto.EstadoResponseDTO;
 import com.pedrofranceschi.orderapi.entities.Cidade;
 import com.pedrofranceschi.orderapi.entities.Estado;
+import com.pedrofranceschi.orderapi.exceptions.BusinessException;
 import com.pedrofranceschi.orderapi.exceptions.DuplicateResourceException;
 import com.pedrofranceschi.orderapi.exceptions.ResourceNotFoundException;
 import com.pedrofranceschi.orderapi.repositories.CidadeRepository;
@@ -12,6 +13,7 @@ import com.pedrofranceschi.orderapi.repositories.ClienteRepository;
 import com.pedrofranceschi.orderapi.repositories.EstadoRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -25,17 +27,17 @@ public class CidadeService {
     private final EstadoService estadoService;
     private final ClienteRepository clienteRepository;
 
-    public List<Cidade> findAll() {
+    public List<Cidade> buscarTodasCidades() {
         return cidadeRepository.findAll();
 
     }
 
-    public Cidade findById(Long id) {
+    public Cidade buscarCidadePorId(Long id) {
         return cidadeRepository.findById(id).
                orElseThrow(() ->new ResourceNotFoundException("Cidade não encontrada com o id: " + id));
     }
 
-    public List<Cidade> findByEstado(Long estadoId) {
+    public List<Cidade> buscarCidadePorEstadoId(Long estadoId) {
         List<Cidade> cidades = cidadeRepository.findByEstadoId(estadoId);
         if(cidades.isEmpty()){
             throw new ResourceNotFoundException("Estado não encontrado com o Estado Id: " + estadoId);
@@ -44,20 +46,24 @@ public class CidadeService {
     }
 
     @Transactional
-    public CidadeResponseDTO vincularEntidade(CidadeRequestDTO dto){
-        var estado = estadoService.findById(dto.getEstadoID());
+    public CidadeResponseDTO cadastrarCidade(CidadeRequestDTO dto){
+        var estado = estadoService.buscarEstadoPorId(dto.getEstadoID());
         validarNomeDisponivel(dto.getNome(), estado.getId());
-        Cidade cidade = toEntity(dto, estado);
-        cidade = save(cidade);
-        return toResponseDTO(cidade);
+        Cidade cidade = converterEntidadeParaCidadeRequestDTO(dto, estado);
+        cidade = salvarCidade(cidade);
+        return converterEntidadeCidadeParaCidadeResponseDTO(cidade);
     }
 
 
-    private Cidade save(Cidade cidade) {
-        return cidadeRepository.save(cidade);
+    private Cidade salvarCidade(Cidade cidade) {
+        try {
+            return cidadeRepository.saveAndFlush(cidade);
+        } catch (DataIntegrityViolationException e) {
+            throw new BusinessException("Já existe uma cidade com esse nome neste estado!");
+        }
     }
 
-    private void copyDtoToEntity(CidadeRequestDTO cidadeRequestDTO, Cidade cidade){
+    private void atualizarDadosCidade(CidadeRequestDTO cidadeRequestDTO, Cidade cidade){
         cidade.setNome(cidadeRequestDTO.getNome());
         Estado estado = estadoRepository.findById(cidadeRequestDTO.getEstadoID())
                 .orElseThrow(() -> new ResourceNotFoundException("Estado não encontrado com o id: " + cidadeRequestDTO.getEstadoID()));
@@ -65,14 +71,14 @@ public class CidadeService {
 
     }
 
-    private Cidade toEntity(CidadeRequestDTO cidadeRequestDTO, Estado estado){
+    private Cidade converterEntidadeParaCidadeRequestDTO(CidadeRequestDTO cidadeRequestDTO, Estado estado){
         return Cidade.builder()
                 .nome(cidadeRequestDTO.getNome())
                 .estado(estado)
                 .build();
     }
 
-    private CidadeResponseDTO toResponseDTO(Cidade cidade){
+    private CidadeResponseDTO converterEntidadeCidadeParaCidadeResponseDTO(Cidade cidade){
         return CidadeResponseDTO.builder()
                 .id(cidade.getId())
                 .nome(cidade.getNome())
@@ -98,16 +104,16 @@ public class CidadeService {
     }
 
     @Transactional
-    public CidadeResponseDTO update(CidadeRequestDTO dto, Long id) {
-        var cidade = findById(id);
+    public CidadeResponseDTO atualizarCidade(CidadeRequestDTO dto, Long id) {
+        var cidade = buscarCidadePorId(id);
         validarNomeValidoComNomeNoEstado(dto.getNome(), dto.getEstadoID(), cidade.getId());
-        copyDtoToEntity(dto, cidade);
+        atualizarDadosCidade(dto, cidade);
         return toCidadeDTO(cidade);
     }
 
     @Transactional
-    public void delete(Long id) {
-        Cidade cidade = findById(id);
+    public void removerCidade(Long id) {
+        Cidade cidade = buscarCidadePorId(id);
         cidadeRepository.delete(cidade);
     }
 

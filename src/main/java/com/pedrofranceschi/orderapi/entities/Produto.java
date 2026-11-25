@@ -14,7 +14,7 @@ import jakarta.persistence.JoinColumn;
 
 @Getter
 @Setter
-@Table(name = "produto")
+@Table(name = "produto", uniqueConstraints = @UniqueConstraint(name = "uk_produto_fornecedor", columnNames = {"nome", "fornecedor_id"}))
 @Entity
 @Builder
 @AllArgsConstructor

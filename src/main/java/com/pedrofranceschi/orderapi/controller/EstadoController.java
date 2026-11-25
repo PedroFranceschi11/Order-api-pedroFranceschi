@@ -20,18 +20,18 @@ public class EstadoController {
     private final EstadoService estadoService;
 
     @GetMapping
-    public ResponseEntity<List<Estado>> findAll() {
-        return ResponseEntity.ok().body(estadoService.findAll());
+    public ResponseEntity<List<Estado>> buscarTodosEstados() {
+        return ResponseEntity.ok().body(estadoService.buscarTodosEstados());
     }
 
     @GetMapping(value = "/{id}")
-    public ResponseEntity<Estado> findById(@PathVariable Long id) {
-        return ResponseEntity.ok().body(estadoService.findById(id));
+    public ResponseEntity<Estado> buscarEstadoPorId(@PathVariable Long id) {
+        return ResponseEntity.ok().body(estadoService.buscarEstadoPorId(id));
     }
 
     @GetMapping(value = "/nome/{nome}")
-    public ResponseEntity<List<Estado>> findByNome(@PathVariable String nome) {
-        return ResponseEntity.ok().body(estadoService.findByNome(nome));
+    public ResponseEntity<List<Estado>> buscarEstadoPorNome(@PathVariable String nome) {
+        return ResponseEntity.ok().body(estadoService.buscarEstadoPorNome(nome));
     }
 
 }

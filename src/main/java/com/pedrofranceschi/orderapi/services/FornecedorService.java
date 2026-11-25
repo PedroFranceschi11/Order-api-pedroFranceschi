@@ -5,6 +5,7 @@ import com.pedrofranceschi.orderapi.dto.FornecedorRequestDTO;
 import com.pedrofranceschi.orderapi.dto.FornecedorResponseDTO;
 import com.pedrofranceschi.orderapi.entities.Cidade;
 import com.pedrofranceschi.orderapi.entities.Fornecedor;
+import com.pedrofranceschi.orderapi.exceptions.BusinessException;
 import com.pedrofranceschi.orderapi.exceptions.DuplicateResourceException;
 import com.pedrofranceschi.orderapi.exceptions.ResourceNotFoundException;
 import com.pedrofranceschi.orderapi.repositories.CidadeRepository;
@@ -12,6 +13,7 @@ import com.pedrofranceschi.orderapi.repositories.ClienteRepository;
 import com.pedrofranceschi.orderapi.repositories.FornecedorRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -26,17 +28,17 @@ public class FornecedorService {
     private final ClienteRepository clienteRepository;
 
 
-    public List<Fornecedor> findAll() {
+    public List<Fornecedor> buscarTodosFornecedores() {
         return fornecedorRepository.findAll();
 
     }
 
-    public Fornecedor findById(Long Id) {
+    public Fornecedor buscarPorFornecedorId(Long Id) {
         return fornecedorRepository.findById(Id)
                 .orElseThrow(() -> new ResourceNotFoundException("Fornecedor não encontrado com o id: " + Id));
     }
 
-    public List<Fornecedor> findByNome(String nome) {
+    public List<Fornecedor> buscarFornecedorPorNome(String nome) {
         List<Fornecedor> fornecedores = fornecedorRepository.findByNomeContainingIgnoreCase(nome);
         if(fornecedores.isEmpty()){
             throw new ResourceNotFoundException("Fornecedor não encontrado com o termo: " + nome);
@@ -46,32 +48,36 @@ public class FornecedorService {
     }
 
     @Transactional
-    public FornecedorResponseDTO vincularEntidade(FornecedorRequestDTO dto) {
-       var cidade = cidadeService.findById(dto.getCidadeID());
-       validarCNPJDisponivel(dto.getCNPJ());
+    public FornecedorResponseDTO cadastrarFornecedor(FornecedorRequestDTO dto) {
+       var cidade = cidadeService.buscarCidadePorId(dto.getCidadeID());
+       validarCNPJDisponivelDeFornecedor(dto.getCNPJ());
        validarCNPJCliente(dto.getCNPJ());
        validarContatoDisponivel(dto.getContato());
-       var fornecedor = toEntity(dto, cidade);
-       fornecedor = save(fornecedor);
-       return toResponseDTO(fornecedor);
+       var fornecedor = converterFornecedorRequestParaEntidade(dto, cidade);
+       fornecedor = salvarFornecedor(fornecedor);
+       return converterEntidadeFornecedorParaFornecedorResponseDTO(fornecedor);
     }
 
-    private Fornecedor save(Fornecedor fornecedor) {
-        return fornecedorRepository.save(fornecedor);
+    private Fornecedor salvarFornecedor(Fornecedor fornecedor) {
+        try {
+            return fornecedorRepository.saveAndFlush(fornecedor);
+        } catch (DataIntegrityViolationException e) {
+            throw new BusinessException("Já existe um fornecedor com esses dados!");
+        }
     }
 
     @Transactional
-    public FornecedorResponseDTO update(FornecedorRequestDTO dto, Long id) {
-        Fornecedor fornecedor = findById(id);
+    public FornecedorResponseDTO atualizarFornecedor(FornecedorRequestDTO dto, Long id) {
+        Fornecedor fornecedor = buscarPorFornecedorId(id);
         validarFornecedorDisponivelCNPJValido(dto.getCNPJ(), fornecedor.getId());
         validarCNPJCliente(dto.getCNPJ());
-        copyDtoToEntity(dto, fornecedor);
-        return toFornecedorDTO(fornecedor);
+        atualizarDadosDoFornecedor(dto, fornecedor);
+        return converterFornecedorParaResponseDTO(fornecedor);
     }
 
     @Transactional
-    public void delete(Long id) {
-        Fornecedor fornecedor = findById(id);
+    public void removerFornecedor(Long id) {
+        Fornecedor fornecedor = buscarPorFornecedorId(id);
         fornecedorRepository.delete(fornecedor);
     }
 
@@ -89,7 +95,7 @@ public class FornecedorService {
         }
     }
 
-    private void validarCNPJDisponivel(String CNPJ){
+    private void validarCNPJDisponivelDeFornecedor(String CNPJ){
         if(fornecedorRepository.existsByCNPJ(CNPJ)){
             throw new DuplicateResourceException("CNPJ ja vinculado a um fornecedor.");
         }
@@ -101,7 +107,7 @@ public class FornecedorService {
         }
     }
 
-    private Fornecedor toEntity(FornecedorRequestDTO fornecedorRequestDTO, Cidade cidade) {
+    private Fornecedor converterFornecedorRequestParaEntidade(FornecedorRequestDTO fornecedorRequestDTO, Cidade cidade) {
         return Fornecedor.builder()
                 .nome(fornecedorRequestDTO.getNome())
                 .contato(fornecedorRequestDTO.getContato())
@@ -111,7 +117,7 @@ public class FornecedorService {
 
     }
 
-    private FornecedorResponseDTO toResponseDTO(Fornecedor fornecedor) {
+    private FornecedorResponseDTO converterEntidadeFornecedorParaFornecedorResponseDTO(Fornecedor fornecedor) {
         return FornecedorResponseDTO.builder()
                 .nome(fornecedor.getNome())
                 .CNPJ(fornecedor.getCNPJ())
@@ -121,11 +127,11 @@ public class FornecedorService {
 
     }
 
-    private FornecedorResponseDTO toFornecedorDTO(Fornecedor fornecedor) {
+    private FornecedorResponseDTO converterFornecedorParaResponseDTO(Fornecedor fornecedor) {
         return new FornecedorResponseDTO(fornecedor);
     }
 
-    private void copyDtoToEntity(FornecedorRequestDTO fornecedorRequestDTO, Fornecedor fornecedor) {
+    private void atualizarDadosDoFornecedor(FornecedorRequestDTO fornecedorRequestDTO, Fornecedor fornecedor) {
         fornecedor.setNome(fornecedorRequestDTO.getNome());
         fornecedor.setContato(fornecedorRequestDTO.getContato());
         Cidade cidade = cidadeRepository.findById(fornecedorRequestDTO.getCidadeID())

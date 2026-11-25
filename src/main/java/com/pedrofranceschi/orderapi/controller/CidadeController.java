@@ -20,34 +20,34 @@ public class CidadeController {
    private final CidadeService cidadeService;
 
    @GetMapping
-    public ResponseEntity<List<Cidade>> findAll() {
-       return ResponseEntity.ok().body(cidadeService.findAll());
+    public ResponseEntity<List<Cidade>> buscarTodasCidades() {
+       return ResponseEntity.ok().body(cidadeService.buscarTodasCidades());
    }
 
     @GetMapping(value = "/{id}")
-    public ResponseEntity<Cidade> findById(@PathVariable Long id) {
-        return ResponseEntity.ok().body(cidadeService.findById(id));
+    public ResponseEntity<Cidade> buscarCidadePorId(@PathVariable Long id) {
+        return ResponseEntity.ok().body(cidadeService.buscarCidadePorId(id));
     }
 
     @GetMapping(value = "/estado/{estadoId}")
-    public ResponseEntity<List<Cidade>> findByEstado(@PathVariable Long estadoId){
-       return ResponseEntity.ok().body(cidadeService.findByEstado(estadoId));
+    public ResponseEntity<List<Cidade>> buscarCidadePorEstadoId(@PathVariable Long estadoId){
+       return ResponseEntity.ok().body(cidadeService.buscarCidadePorEstadoId(estadoId));
     }
 
     @PostMapping
-    public ResponseEntity<CidadeResponseDTO> insert(@Valid @RequestBody CidadeRequestDTO cidadeRequestDTO) {
-        CidadeResponseDTO response = cidadeService.vincularEntidade(cidadeRequestDTO);
+    public ResponseEntity<CidadeResponseDTO> cadastrarCidade(@Valid @RequestBody CidadeRequestDTO cidadeRequestDTO) {
+        CidadeResponseDTO response = cidadeService.cadastrarCidade(cidadeRequestDTO);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @PutMapping(value = "/{id}")
-    public ResponseEntity<CidadeResponseDTO> update(@Valid @RequestBody CidadeRequestDTO cidadeRequestDTO, @PathVariable Long id) {
-       return ResponseEntity.ok().body(cidadeService.update(cidadeRequestDTO, id));
+    public ResponseEntity<CidadeResponseDTO> atualizarCidade(@Valid @RequestBody CidadeRequestDTO cidadeRequestDTO, @PathVariable Long id) {
+       return ResponseEntity.ok().body(cidadeService.atualizarCidade(cidadeRequestDTO, id));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        cidadeService.delete(id);
+    public ResponseEntity<Void> removerCidade(@PathVariable Long id) {
+        cidadeService.removerCidade(id);
         return ResponseEntity.noContent().build();
     }
 

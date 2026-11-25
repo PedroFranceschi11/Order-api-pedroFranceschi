@@ -14,7 +14,6 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,45 +26,45 @@ public class PedidoService {
     private final ClienteService clienteService;
     private final ProdutoService produtoService;
 
-    public Pedido findById(Long id) {
+    public Pedido buscarPorId(Long id) {
         return pedidoRepository.findById(id).
                 orElseThrow(() -> new ResourceNotFoundException("Pedido não encontrado com o id: " +id));
     }
 
-    public List<Pedido> findAll() {
+    public List<Pedido> buscarTodosPedidos() {
         return pedidoRepository.findAll();
     }
 
-    public List<Pedido> findByClienteId(Long ClienteId) {
+    public List<Pedido> buscarPedidoPorClienteId(Long ClienteId) {
         return pedidoRepository.findByClienteId(ClienteId);
 
     }
 
     @Transactional
-    public PedidoResponseDTO  vincularEntidade(PedidoRequestDTO requestDTO) {
-        var cliente = clienteService.findById(requestDTO.getClienteId());
-        Pedido pedido = toEntity(requestDTO, cliente);
-        pedido = save(pedido);
-        return toResponseDTO(pedido);
+    public PedidoResponseDTO cadastrarPedido(PedidoRequestDTO requestDTO) {
+        var cliente = clienteService.buscarPorId(requestDTO.getClienteId());
+        Pedido pedido = converterPedidoRequestParaEntidadePedido(requestDTO, cliente);
+        pedido = salvarPedido(pedido);
+        return converterEntidadePedidoParaResponseDTO(pedido);
     }
 
 
-    private Pedido save(Pedido pedido){
+    private Pedido salvarPedido(Pedido pedido){
         return pedidoRepository.save(pedido);
     }
 
     @Transactional
-    public PedidoResponseDTO update(PedidoRequestDTO pedidoRequestDTO, Long id) {
-        Pedido pedido = findById(id);
+    public PedidoResponseDTO atualizarPedido(PedidoRequestDTO pedidoRequestDTO, Long id) {
+        Pedido pedido = buscarPorId(id);
         validarPedidoPendente(pedido);
-        copyDtoToEntity(pedidoRequestDTO, pedido);
-        pedido = save(pedido);
-        return toResponseDTO(pedido);
+        copiarParaEntidade(pedidoRequestDTO, pedido);
+        pedido = salvarPedido(pedido);
+        return converterEntidadePedidoParaResponseDTO(pedido);
     }
 
     @Transactional
-    public void delete(Long id) {
-        Pedido pedido = findById(id);
+    public void removerPedido(Long id) {
+        Pedido pedido = buscarPorId(id);
         validarPedidoPendente(pedido);
         pedidoRepository.delete(pedido);
     }
@@ -78,27 +77,26 @@ public class PedidoService {
         }
     }
 
-    private Pedido toEntity(PedidoRequestDTO pedidoRequestDTO, Cliente cliente) {
+    private Pedido converterPedidoRequestParaEntidadePedido(PedidoRequestDTO pedidoRequestDTO, Cliente cliente) {
         Pedido pedido = Pedido.builder()
                 .data(LocalDateTime.now())
                 .status(StatusPedido.PENDENTE)
                 .cliente(cliente)
                 .itens(new ArrayList<>())
                 .build();
-
         preencherItens(pedidoRequestDTO, pedido);
         return pedido;
     }
 
-    private void copyDtoToEntity(PedidoRequestDTO pedidoRequestDTO, Pedido pedido) {
-        pedido.setCliente(clienteService.findById(pedidoRequestDTO.getClienteId()));
+    private void copiarParaEntidade(PedidoRequestDTO pedidoRequestDTO, Pedido pedido) {
+        pedido.setCliente(clienteService.buscarPorId(pedidoRequestDTO.getClienteId()));
         preencherItens(pedidoRequestDTO, pedido);
     }
 
     private void preencherItens(PedidoRequestDTO pedidoRequestDTO, Pedido pedido) {
         pedido.getItens().clear();
         for (ItemPedidoRequestDTO itemDto : pedidoRequestDTO.getItens()) {
-            Produto produto = produtoService.findById(itemDto.getProdutoId());
+            Produto produto = produtoService.buscarPorProdutoId(itemDto.getProdutoId());
             ItemPedido item = new ItemPedido();
             item.setProduto(produto);
             item.setQuantidade(itemDto.getQuantidade());
@@ -108,19 +106,19 @@ public class PedidoService {
         }
     }
 
-    private PedidoResponseDTO toResponseDTO(Pedido pedido) {
+    private PedidoResponseDTO converterEntidadePedidoParaResponseDTO(Pedido pedido) {
         return PedidoResponseDTO.builder()
                 .id(pedido.getId())
                 .data(pedido.getData())
                 .status(pedido.getStatus())
                 .cliente(new ClienteResponseDTO(pedido.getCliente()))
                 .itens(pedido.getItens().stream()
-                        .map(this::toItemResponseDTO)
+                        .map(this::converterEntidadeItemPedidoParaResponseDTO)
                         .toList())
                 .build();
     }
 
-    private ItemPedidoResponseDTO toItemResponseDTO(ItemPedido item) {
+    private ItemPedidoResponseDTO converterEntidadeItemPedidoParaResponseDTO(ItemPedido item) {
         return ItemPedidoResponseDTO.builder()
                 .produtoId(item.getProduto().getId())
                 .nomeProduto(item.getProduto().getNome())
