@@ -4,7 +4,7 @@ import com.pedrofranceschi.orderapi.dto.CategoriaRequestDTO;
 import com.pedrofranceschi.orderapi.dto.CategoriaResponseDTO;
 import com.pedrofranceschi.orderapi.services.CategoriaService;
 import jakarta.validation.Valid;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -14,7 +14,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/categorias")
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class CategoriaController {
 
     private final CategoriaService categoriaService;

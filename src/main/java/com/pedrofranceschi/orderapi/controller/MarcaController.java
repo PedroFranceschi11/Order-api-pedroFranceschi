@@ -5,7 +5,7 @@ import com.pedrofranceschi.orderapi.dto.MarcaResponseDTO;
 import com.pedrofranceschi.orderapi.entities.Marca;
 import com.pedrofranceschi.orderapi.services.MarcaService;
 import jakarta.validation.Valid;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,7 +14,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping(value = "/marcas")
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class MarcaController {
 
     private final MarcaService marcaService;

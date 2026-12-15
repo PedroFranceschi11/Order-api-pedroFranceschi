@@ -5,7 +5,7 @@ import com.pedrofranceschi.orderapi.dto.FornecedorResponseDTO;
 import com.pedrofranceschi.orderapi.entities.Fornecedor;
 import com.pedrofranceschi.orderapi.services.FornecedorService;
 import jakarta.validation.Valid;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,7 +14,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping(value = "/fornecedores")
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class FornecedorController {
 
     private final FornecedorService fornecedorService;

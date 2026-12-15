@@ -4,7 +4,7 @@ import com.pedrofranceschi.orderapi.dto.PedidoResponseDTO;
 import com.pedrofranceschi.orderapi.entities.Pedido;
 import com.pedrofranceschi.orderapi.services.PedidoService;
 import jakarta.validation.Valid;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -13,7 +13,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping(value = "/pedidos")
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class PedidoController {
     private final PedidoService pedidoService;
 
